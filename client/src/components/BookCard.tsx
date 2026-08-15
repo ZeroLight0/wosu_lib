@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import type { Book } from "../api/types";
+import { BookCover } from "./BookCover";
 
 export function BookCard({ book }: { book: Book }) {
   const availableCopies = book.copies.filter((c) => c.status === "available").length;
@@ -7,23 +8,25 @@ export function BookCard({ book }: { book: Book }) {
   return (
     <Link
       to={`/books/${book.id}`}
-      className="block rounded-lg border border-slate-200 bg-white p-4 hover:shadow-md transition-shadow"
+      className="group block transition-transform duration-200 ease-out hover:-translate-y-1"
     >
-      <div className="aspect-[3/4] w-full rounded bg-slate-100 mb-3 flex items-center justify-center text-slate-400 text-xs overflow-hidden">
-        {book.coverImageUrl ? (
-          <img src={book.coverImageUrl} alt={book.title} className="h-full w-full object-cover" />
-        ) : (
-          "No cover"
-        )}
+      <div className="aspect-[5/7] w-full overflow-hidden rounded-xl shadow-sm ring-1 ring-black/5 group-hover:shadow-lg transition-shadow duration-200">
+        <BookCover
+          title={book.title}
+          author={book.author}
+          category={book.category}
+          id={book.id}
+          coverImageUrl={book.coverImageUrl}
+          className="h-full w-full"
+        />
       </div>
-      <h3 className="font-medium text-slate-900 leading-snug line-clamp-2">{book.title}</h3>
-      <p className="text-sm text-slate-500 mt-1">{book.author}</p>
-      <div className="mt-2 flex items-center justify-between text-xs">
-        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-600">{book.category}</span>
-        <span className={availableCopies > 0 ? "text-emerald-600" : "text-red-500"}>
-          {availableCopies > 0 ? `${availableCopies} available` : "Unavailable"}
-        </span>
-      </div>
+      <h3 className="font-semibold text-ink leading-snug mt-2.5 line-clamp-2 group-hover:text-primary transition-colors">
+        {book.title}
+      </h3>
+      <p className="text-sm text-muted">{book.author}</p>
+      <p className={`text-xs mt-1 font-medium ${availableCopies > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-500 dark:text-red-400"}`}>
+        {availableCopies > 0 ? `${availableCopies} on the shelf` : "All copies out"}
+      </p>
     </Link>
   );
 }

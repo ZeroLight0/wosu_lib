@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { ApiError } from "../api/client";
 import { ErrorText } from "../components/ErrorText";
+import { Button, Card, Label, TextInput } from "../components/ui";
 
 export function RegisterPage() {
   const { register } = useAuth();
@@ -31,35 +32,34 @@ export function RegisterPage() {
 
   return (
     <div className="mx-auto max-w-sm px-4 py-16">
-      <h1 className="text-2xl font-semibold text-slate-900 mb-6">Create an account</h1>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <ErrorText message={error} />
-        {[
-          { key: "fullName", label: "Full name", type: "text" },
-          { key: "email", label: "Email", type: "email" },
-          { key: "username", label: "Username", type: "text" },
-          { key: "password", label: "Password", type: "password" },
-          { key: "phone", label: "Phone (optional)", type: "text" },
-        ].map((f) => (
-          <div key={f.key}>
-            <label className="block text-sm text-slate-600 mb-1">{f.label}</label>
-            <input
-              type={f.type}
-              value={form[f.key as keyof typeof form]}
-              onChange={(e) => update(f.key as keyof typeof form, e.target.value)}
-              required={f.key !== "phone"}
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-        ))}
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded-md bg-slate-900 text-white py-2 text-sm hover:bg-slate-700 disabled:opacity-50"
-        >
-          {submitting ? "Creating account…" : "Register"}
-        </button>
-      </form>
+      <p className="text-xs font-semibold text-primary mb-2 text-center">New member</p>
+      <h1 className="text-3xl font-extrabold tracking-tight text-ink mb-6 text-center">Create an account</h1>
+      <Card className="p-6">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <ErrorText message={error} />
+          {[
+            { key: "fullName", label: "Full name", type: "text" },
+            { key: "email", label: "Email", type: "email" },
+            { key: "username", label: "Username", type: "text" },
+            { key: "password", label: "Password", type: "password" },
+            { key: "phone", label: "Phone (optional)", type: "text" },
+          ].map((f) => (
+            <div key={f.key}>
+              <Label htmlFor={f.key}>{f.label}</Label>
+              <TextInput
+                id={f.key}
+                type={f.type}
+                value={form[f.key as keyof typeof form]}
+                onChange={(e) => update(f.key as keyof typeof form, e.target.value)}
+                required={f.key !== "phone"}
+              />
+            </div>
+          ))}
+          <Button type="submit" disabled={submitting} className="w-full">
+            {submitting ? "Creating account…" : "Register"}
+          </Button>
+        </form>
+      </Card>
     </div>
   );
 }

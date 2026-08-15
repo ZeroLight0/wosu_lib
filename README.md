@@ -1,8 +1,15 @@
-# WOSU Library — Books and Library Lending Management System
+# RSU Smart Library — Books and Library Lending Management System
 
 A full-stack library lending system: public catalogue, member borrowing/returns with
 fines, an admin dashboard, and a mock book store checkout. Built from the PRD adapted
-from the WELI-WOSU capstone thesis.
+from the WELI-WOSU capstone thesis (Rivers State University), with the visual design
+matched to a provided Figma "RSU Smart Library" marketing/product mockup.
+
+The Figma mockup marketed several features the PRD explicitly scopes out (AI
+recommendations, QR-code scanning, a digital e-book library, push notifications,
+online fine payment). The visual design — palette, typography, layout, copy structure —
+is matched as closely as possible; the feature descriptions and interactive elements
+describe only what's actually implemented, per the PRD's real feature set.
 
 ## Stack
 
@@ -23,14 +30,17 @@ client/   React frontend (Vite)
 
 Requires Node.js 20+.
 
+Uses [pnpm](https://pnpm.io) as the package manager. Install it with `npm install -g pnpm`
+if you don't have it.
+
 ### 1. Backend
 
 ```bash
 cd server
-npm install
+pnpm install
 cp .env.example .env      # already done for you in this checkout
-npm run db:setup          # runs migrations + seeds the database
-npm run dev                # starts the API on http://localhost:4000
+pnpm run db:setup         # runs migrations + seeds the database
+pnpm run dev               # starts the API on http://localhost:4000
 ```
 
 ### 2. Frontend
@@ -39,8 +49,8 @@ In a second terminal:
 
 ```bash
 cd client
-npm install
-npm run dev                # starts the app on http://localhost:5173
+pnpm install
+pnpm run dev                # starts the app on http://localhost:5173
 ```
 
 The Vite dev server proxies `/api/*` to `http://localhost:4000`, so just open
@@ -59,7 +69,7 @@ Seed data creates 5 admin and 20 member accounts. Two convenient ones:
 
 ```bash
 cd server
-npm test
+pnpm test
 ```
 
 Covers: due-date calculation, fine calculation (including rounding/edge cases), the
@@ -70,8 +80,8 @@ disposable SQLite database (`server/prisma/test.db`), separate from your dev dat
 ## Building for production
 
 ```bash
-cd server && npm run build && npm start   # compiles to dist/ and runs it
-cd client && npm run build                # outputs static assets to client/dist/
+cd server && pnpm run build && pnpm start   # compiles to dist/ and runs it
+cd client && pnpm run build                 # outputs static assets to client/dist/
 ```
 
 The client build is a static SPA — serve `client/dist/` from any static host or
@@ -84,9 +94,9 @@ The PRD flagged several open questions for the stakeholder (section 12) and told
 agent to pick a reasonable default and note it here if not blocking. Defaults used:
 
 1. **Loan period:** 14 days (configurable via `LOAN_PERIOD_DAYS` in `server/.env`).
-2. **Fine rate:** 0.5 currency units per day overdue (configurable via `FINE_PER_DAY`).
-   The currency itself is left unlabeled/generic — swap the `$` in the UI and adjust
-   the rate to match your local currency.
+2. **Fine rate:** ₦50 (Naira) per day overdue (configurable via `FINE_PER_DAY` in
+   `server/.env`), matching the rate stated in the provided design. Currency formatting
+   lives in one place (`client/src/lib/currency.ts`) — swap it to change currency.
 3. **Online store checkout:** mock only. `POST /api/store/cart/checkout` creates an
    `order` record with a computed total; no payment gateway is integrated. Order status
    moves between `pending` / `completed` / `cancelled`, managed by admins.
@@ -105,9 +115,28 @@ agent to pick a reasonable default and note it here if not blocking. Defaults us
    an inbox. Swap `sendMail()` for a real provider (SES, Postmark, etc.) before shipping
    this to real users.
 7. **Borrow limit:** 3 active loans per member, per the PRD's stated default.
+8. **Package manager:** pnpm. Both `package.json` files declare `pnpm.onlyBuiltDependencies`
+   (for `@prisma/client`/`prisma` in the server, `esbuild` in the client) so `pnpm install`
+   runs their required build scripts automatically — pnpm 10 blocks lifecycle scripts by
+   default, and without this allowlist the Prisma client never gets generated and Vite's
+   esbuild binary never gets installed.
+9. **Book covers:** the PRD's `coverImageUrl` field stays empty for seeded books; instead
+   `client/src/components/BookCover.tsx` renders a deterministic generated "cloth-bound
+   hardcover" (title, author, and a Dewey-ish call number, colored by a hash of the title)
+   for any book without a real cover photo. Every book gets a distinct, consistent cover
+   with zero external image dependencies. Set `coverImageUrl` on a book (via the admin
+   edit form) to show a real photo instead — it takes priority over the generated one.
 
 ## Notes on scope
 
+- **Homepage vs. catalogue:** `/` is the marketing/landing page matched to the provided
+  design (hero, live stats, features, how-it-works, testimonials, CTA); the actual
+  book search/browse grid (PRD FR1–FR3) lives at `/catalogue`, which the hero search bar
+  and suggested-search links navigate to. Guests never need to log in for either.
+- **Live stats, not fake numbers:** the homepage's four stat tiles call
+  `GET /api/stats/public` (no auth — aggregate counts only, no PII) instead of the
+  hardcoded figures shown in the design, so the number of titles/members/active
+  loans/overdue loans is always real.
 - **Server-side authorization is enforced on every protected route**, not just hidden
   in the UI — verified in this build via direct `curl` calls (401 for missing auth, 403
   for wrong role) in addition to the automated test suite.
@@ -131,3 +160,6 @@ walkthroughs of every flow the UI depends on (register → search → borrow →
 reports; store checkout). The actual rendered UI in a browser has not been visually
 inspected — if you hit a rendering issue, it's worth a first pass with browser devtools
 open.
+
+
+<!-- https://github.com/ZeroLight0/adaptive-chat-orb.git -->

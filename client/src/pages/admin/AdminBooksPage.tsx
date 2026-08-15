@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import type { Book, BookCopy } from "../../api/types";
 import { api, ApiError } from "../../api/client";
 import { ErrorText } from "../../components/ErrorText";
+import { Button, Card, Select, TextInput, Textarea } from "../../components/ui";
+import { BookCover } from "../../components/BookCover";
 
 type BookForm = {
   title: string;
@@ -100,62 +102,61 @@ export function AdminBooksPage() {
   return (
     <div>
       <div className="flex items-center justify-between gap-3 mb-4">
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Search books…"
-          className="flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm"
-        />
-        <button
-          onClick={() => (showForm ? resetForm() : setShowForm(true))}
-          className="rounded-md bg-slate-900 text-white px-3 py-2 text-sm hover:bg-slate-700 whitespace-nowrap"
-        >
+        <TextInput value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search books…" className="flex-1" />
+        <Button onClick={() => (showForm ? resetForm() : setShowForm(true))} variant={showForm ? "secondary" : "primary"} className="whitespace-nowrap">
           {showForm ? "Cancel" : "+ Add Book"}
-        </button>
+        </Button>
       </div>
 
-      <ErrorText message={error} />
+      <div className="mb-4">
+        <ErrorText message={error} />
+      </div>
 
       {showForm && (
-        <div className="mb-6 rounded-md border border-slate-200 p-4 grid sm:grid-cols-2 gap-3">
-          <input placeholder="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="rounded-md border border-slate-300 px-3 py-2 text-sm" />
-          <input placeholder="Author" value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} className="rounded-md border border-slate-300 px-3 py-2 text-sm" />
-          <input placeholder="Category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="rounded-md border border-slate-300 px-3 py-2 text-sm" />
-          <input placeholder="Publisher" value={form.publisher} onChange={(e) => setForm({ ...form, publisher: e.target.value })} className="rounded-md border border-slate-300 px-3 py-2 text-sm" />
-          <input placeholder="ISBN" value={form.isbn} onChange={(e) => setForm({ ...form, isbn: e.target.value })} className="rounded-md border border-slate-300 px-3 py-2 text-sm" />
-          <input placeholder="Year published" value={form.yearPublished} onChange={(e) => setForm({ ...form, yearPublished: e.target.value })} className="rounded-md border border-slate-300 px-3 py-2 text-sm" />
-          <input placeholder="Price" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} className="rounded-md border border-slate-300 px-3 py-2 text-sm" />
-          <textarea placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="rounded-md border border-slate-300 px-3 py-2 text-sm sm:col-span-2" rows={2} />
-          <button onClick={handleSubmit} className="sm:col-span-2 rounded-md bg-slate-900 text-white py-2 text-sm hover:bg-slate-700">
+        <Card className="mb-6 p-4 grid sm:grid-cols-2 gap-3">
+          <TextInput placeholder="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+          <TextInput placeholder="Author" value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} />
+          <TextInput placeholder="Category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />
+          <TextInput placeholder="Publisher" value={form.publisher} onChange={(e) => setForm({ ...form, publisher: e.target.value })} />
+          <TextInput placeholder="ISBN" value={form.isbn} onChange={(e) => setForm({ ...form, isbn: e.target.value })} />
+          <TextInput placeholder="Year published" value={form.yearPublished} onChange={(e) => setForm({ ...form, yearPublished: e.target.value })} />
+          <TextInput placeholder="Price (₦)" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
+          <Textarea placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="sm:col-span-2" rows={2} />
+          <Button onClick={handleSubmit} className="sm:col-span-2">
             {editingId ? "Save changes" : "Create book"}
-          </button>
-        </div>
+          </Button>
+        </Card>
       )}
 
       <div className="space-y-2">
         {books.map((book) => (
-          <div key={book.id} className="rounded-md border border-slate-200">
+          <Card key={book.id}>
             <div className="flex items-center justify-between gap-3 p-3">
-              <div>
-                <p className="font-medium text-slate-900">{book.title}</p>
-                <p className="text-sm text-slate-500">
-                  {book.author} · {book.category} · {book.copies.length} cop{book.copies.length === 1 ? "y" : "ies"}
-                </p>
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-12 shrink-0 rounded-lg overflow-hidden ring-1 ring-black/5">
+                  <BookCover title={book.title} author={book.author} category={book.category} id={book.id} coverImageUrl={book.coverImageUrl} className="h-full w-full" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-medium text-ink truncate">{book.title}</p>
+                  <p className="text-sm text-muted">
+                    {book.author} · {book.category} · {book.copies.length} cop{book.copies.length === 1 ? "y" : "ies"}
+                  </p>
+                </div>
               </div>
-              <div className="flex gap-2 text-xs">
-                <button onClick={() => setExpandedId(expandedId === book.id ? null : book.id)} className="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-50">
+              <div className="flex gap-2 shrink-0">
+                <Button variant="secondary" onClick={() => setExpandedId(expandedId === book.id ? null : book.id)} className="text-xs py-1">
                   Copies
-                </button>
-                <button onClick={() => startEdit(book)} className="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-50">
+                </Button>
+                <Button variant="secondary" onClick={() => startEdit(book)} className="text-xs py-1">
                   Edit
-                </button>
-                <button onClick={() => handleDelete(book.id)} className="rounded-md border border-red-200 text-red-600 px-3 py-1.5 hover:bg-red-50">
+                </Button>
+                <Button variant="danger" onClick={() => handleDelete(book.id)} className="text-xs py-1">
                   Delete
-                </button>
+                </Button>
               </div>
             </div>
             {expandedId === book.id && <CopiesPanel book={book} onChange={load} />}
-          </div>
+          </Card>
         ))}
       </div>
     </div>
@@ -185,40 +186,42 @@ function CopiesPanel({ book, onChange }: { book: Book; onChange: () => void }) {
   }
 
   return (
-    <div className="border-t border-slate-200 p-3 bg-slate-50">
-      <ErrorText message={error} />
+    <div className="border-t border-border p-3 bg-surface-muted/60">
+      <div className="mb-2">
+        <ErrorText message={error} />
+      </div>
       <table className="w-full text-sm">
-        <thead className="text-slate-500">
+        <thead className="text-muted">
           <tr>
-            <th className="text-left py-1">Code</th>
-            <th className="text-left py-1">Shelf</th>
-            <th className="text-left py-1">Status</th>
+            <th className="text-left py-1 font-mono text-xs uppercase tracking-wide font-normal">Code</th>
+            <th className="text-left py-1 font-mono text-xs uppercase tracking-wide font-normal">Shelf</th>
+            <th className="text-left py-1 font-mono text-xs uppercase tracking-wide font-normal">Status</th>
           </tr>
         </thead>
         <tbody>
           {book.copies.map((c) => (
-            <tr key={c.id} className="border-t border-slate-200">
-              <td className="py-1">{c.copyCode}</td>
-              <td className="py-1">{c.shelfLocation ?? "—"}</td>
-              <td className="py-1">
-                <select value={c.status} onChange={(e) => updateStatus(c, e.target.value as BookCopy["status"])} className="rounded border border-slate-300 px-1 py-0.5 text-xs">
+            <tr key={c.id} className="border-t border-border/70">
+              <td className="py-1.5 font-mono text-xs">{c.copyCode}</td>
+              <td className="py-1.5">{c.shelfLocation ?? "—"}</td>
+              <td className="py-1.5">
+                <Select value={c.status} onChange={(e) => updateStatus(c, e.target.value as BookCopy["status"])} className="text-xs py-1 w-auto">
                   <option value="available">available</option>
                   <option value="on_loan">on_loan</option>
                   <option value="lost">lost</option>
                   <option value="withdrawn">withdrawn</option>
-                </select>
+                </Select>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
       <div className="flex gap-2 mt-3">
-        <input placeholder="Copy code" value={copyCode} onChange={(e) => setCopyCode(e.target.value)} className="rounded-md border border-slate-300 px-2 py-1 text-xs flex-1" />
-        <input placeholder="Shelf" value={shelfLocation} onChange={(e) => setShelfLocation(e.target.value)} className="rounded-md border border-slate-300 px-2 py-1 text-xs flex-1" />
-        <input placeholder="Department" value={department} onChange={(e) => setDepartment(e.target.value)} className="rounded-md border border-slate-300 px-2 py-1 text-xs flex-1" />
-        <button onClick={addCopy} disabled={!copyCode} className="rounded-md bg-slate-900 text-white px-3 py-1 text-xs hover:bg-slate-700 disabled:opacity-50">
+        <TextInput placeholder="Copy code" value={copyCode} onChange={(e) => setCopyCode(e.target.value)} className="text-xs py-1.5 flex-1" />
+        <TextInput placeholder="Shelf" value={shelfLocation} onChange={(e) => setShelfLocation(e.target.value)} className="text-xs py-1.5 flex-1" />
+        <TextInput placeholder="Department" value={department} onChange={(e) => setDepartment(e.target.value)} className="text-xs py-1.5 flex-1" />
+        <Button onClick={addCopy} disabled={!copyCode} className="text-xs py-1.5 whitespace-nowrap">
           Add copy
-        </button>
+        </Button>
       </div>
     </div>
   );

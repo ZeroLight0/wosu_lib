@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { PublicUser } from "../../api/types";
 import { api } from "../../api/client";
+import { Button, StatusPill, TextInput } from "../../components/ui";
 
 export function AdminUsersPage() {
   const [users, setUsers] = useState<PublicUser[]>([]);
@@ -20,40 +21,37 @@ export function AdminUsersPage() {
 
   return (
     <div>
-      <input
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder="Search members…"
-        className="w-full sm:w-80 rounded-md border border-slate-300 px-3 py-2 text-sm mb-4"
-      />
-      <table className="w-full text-sm border border-slate-200 rounded-md overflow-hidden">
-        <thead className="bg-slate-50 text-slate-500">
-          <tr>
-            <th className="text-left px-3 py-2">Name</th>
-            <th className="text-left px-3 py-2">Email</th>
-            <th className="text-left px-3 py-2">Role</th>
-            <th className="text-left px-3 py-2">Status</th>
-            <th className="px-3 py-2"></th>
-          </tr>
-        </thead>
-        <tbody>
-          {users.map((u) => (
-            <tr key={u.id} className="border-t border-slate-100">
-              <td className="px-3 py-2">{u.fullName}</td>
-              <td className="px-3 py-2">{u.email}</td>
-              <td className="px-3 py-2">{u.role}</td>
-              <td className="px-3 py-2">
-                <span className={u.isActive ? "text-emerald-600" : "text-red-500"}>{u.isActive ? "active" : "deactivated"}</span>
-              </td>
-              <td className="px-3 py-2 text-right">
-                <button onClick={() => toggleActive(u)} className="text-xs rounded-md border border-slate-300 px-2 py-1 hover:bg-slate-50">
-                  {u.isActive ? "Deactivate" : "Reactivate"}
-                </button>
-              </td>
+      <TextInput value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search members…" className="w-full sm:w-80 mb-4" />
+      <div className="overflow-x-auto rounded-xl border border-border">
+        <table className="w-full text-sm">
+          <thead className="bg-surface-muted/60 text-muted">
+            <tr>
+              <th className="text-left px-3 py-2.5 text-xs font-semibold">Name</th>
+              <th className="text-left px-3 py-2.5 text-xs font-semibold">Email</th>
+              <th className="text-left px-3 py-2.5 text-xs font-semibold">Role</th>
+              <th className="text-left px-3 py-2.5 text-xs font-semibold">Status</th>
+              <th className="px-3 py-2"></th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {users.map((u) => (
+              <tr key={u.id} className="border-t border-border">
+                <td className="px-3 py-2.5">{u.fullName}</td>
+                <td className="px-3 py-2.5">{u.email}</td>
+                <td className="px-3 py-2.5 capitalize">{u.role}</td>
+                <td className="px-3 py-2.5">
+                  <StatusPill tone={u.isActive ? "success" : "danger"}>{u.isActive ? "active" : "deactivated"}</StatusPill>
+                </td>
+                <td className="px-3 py-2.5 text-right">
+                  <Button variant="secondary" onClick={() => toggleActive(u)} className="text-xs py-1">
+                    {u.isActive ? "Deactivate" : "Reactivate"}
+                  </Button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

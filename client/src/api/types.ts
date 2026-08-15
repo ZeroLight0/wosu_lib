@@ -84,3 +84,10 @@ export interface InventoryReport {
   byStatus: Array<{ status: CopyStatus; count: number }>;
   byCategory: Array<{ category: string; count: number }>;
 }
+
+export interface PublicStats {
+  totalBooks: number;
+  activeMembers: number;
+  booksBorrowed: number;
+  overdueBooks: number;
+}

@@ -4,6 +4,20 @@ import { api, ApiError } from "../api/client";
 import type { Book } from "../api/types";
 import { useAuth } from "../context/AuthContext";
 import { ErrorText } from "../components/ErrorText";
+import { SuccessText } from "../components/SuccessText";
+import { BookCover } from "../components/BookCover";
+import { Button, StatusPill } from "../components/ui";
+import { formatNaira } from "../lib/currency";
+
+function DetailRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-baseline gap-2 py-1.5 text-sm">
+      <span className="text-xs font-semibold text-muted w-24 shrink-0">{label}</span>
+      <span className="flex-1 border-b border-dotted border-border" />
+      <span className="text-ink text-right">{value}</span>
+    </div>
+  );
+}
 
 export function BookDetailPage() {
   const { id } = useParams();
@@ -26,7 +40,7 @@ export function BookDetailPage() {
     setBorrowing(copyId);
     try {
       const loan = await api.post<{ dueAt: string }>("/loans", { copyId });
-      setSuccess(`Borrowed! Due back ${new Date(loan.dueAt).toLocaleDateString()}.`);
+      setSuccess(`Borrowed — due back ${new Date(loan.dueAt).toLocaleDateString()}.`);
       load();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Failed to borrow this copy");
@@ -35,80 +49,77 @@ export function BookDetailPage() {
     }
   }
 
-  if (!book) return <div className="mx-auto max-w-4xl px-4 py-8 text-slate-500">Loading…</div>;
+  if (!book) return <div className="mx-auto max-w-4xl px-4 py-8 text-muted">Loading…</div>;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
-      <button onClick={() => navigate(-1)} className="text-sm text-slate-500 hover:text-slate-900 mb-4">
-        &larr; Back
+    <div className="mx-auto max-w-4xl px-4 py-10">
+      <button onClick={() => navigate(-1)} className="text-sm text-muted hover:text-primary mb-6 transition-colors">
+        ← Back to catalogue
       </button>
-      <div className="grid sm:grid-cols-[200px_1fr] gap-6">
-        <div className="aspect-[3/4] rounded bg-slate-100 flex items-center justify-center text-slate-400 text-xs overflow-hidden">
-          {book.coverImageUrl ? (
-            <img src={book.coverImageUrl} alt={book.title} className="h-full w-full object-cover" />
-          ) : (
-            "No cover"
-          )}
+      <div className="grid sm:grid-cols-[220px_1fr] gap-8">
+        <div className="aspect-[5/7] rounded-xl overflow-hidden shadow-md ring-1 ring-black/5">
+          <BookCover
+            title={book.title}
+            author={book.author}
+            category={book.category}
+            id={book.id}
+            coverImageUrl={book.coverImageUrl}
+            className="h-full w-full"
+          />
         </div>
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">{book.title}</h1>
-          <p className="text-slate-600 mt-1">by {book.author}</p>
-          <div className="mt-3 flex flex-wrap gap-2 text-xs text-slate-500">
-            <span className="rounded-full bg-slate-100 px-2 py-0.5">{book.category}</span>
-            {book.publisher && <span className="rounded-full bg-slate-100 px-2 py-0.5">{book.publisher}</span>}
-            {book.yearPublished && <span className="rounded-full bg-slate-100 px-2 py-0.5">{book.yearPublished}</span>}
-            {book.isbn && <span className="rounded-full bg-slate-100 px-2 py-0.5">ISBN {book.isbn}</span>}
+          <p className="text-xs font-semibold text-primary mb-2">{book.category}</p>
+          <h1 className="text-3xl font-extrabold text-ink leading-tight tracking-tight">{book.title}</h1>
+          <p className="text-muted mt-1">by {book.author}</p>
+
+          <div className="mt-5 rounded-xl border border-border bg-surface-muted/60 px-4 py-1">
+            <DetailRow label="Publisher" value={book.publisher ?? "—"} />
+            <DetailRow label="Year" value={book.yearPublished?.toString() ?? "—"} />
+            <DetailRow label="ISBN" value={book.isbn ?? "—"} />
+            <DetailRow label="Store price" value={formatNaira(book.price)} />
           </div>
-          {book.description && <p className="mt-4 text-slate-700 leading-relaxed">{book.description}</p>}
-          <p className="mt-4 font-medium text-slate-900">Store price: ${book.price.toFixed(2)}</p>
+
+          {book.description && <p className="mt-5 text-ink leading-relaxed text-sm">{book.description}</p>}
         </div>
       </div>
 
-      <h2 className="text-lg font-semibold text-slate-900 mt-8 mb-3">Copies</h2>
-      <div className="mt-3 space-y-2">
+      <h2 className="text-xl font-bold text-ink mt-10 mb-3">Copies on record</h2>
+      <div className="space-y-2 mb-3">
         <ErrorText message={error} />
-        {success && (
-          <p className="rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm px-3 py-2">
-            {success}
-          </p>
-        )}
+        <SuccessText message={success} />
       </div>
-      <table className="w-full text-sm border border-slate-200 rounded-md overflow-hidden mt-2">
-        <thead className="bg-slate-50 text-slate-500">
-          <tr>
-            <th className="text-left px-3 py-2">Copy code</th>
-            <th className="text-left px-3 py-2">Shelf</th>
-            <th className="text-left px-3 py-2">Department</th>
-            <th className="text-left px-3 py-2">Status</th>
-            <th className="px-3 py-2"></th>
-          </tr>
-        </thead>
-        <tbody>
-          {book.copies.map((c) => (
-            <tr key={c.id} className="border-t border-slate-100">
-              <td className="px-3 py-2">{c.copyCode}</td>
-              <td className="px-3 py-2">{c.shelfLocation ?? "—"}</td>
-              <td className="px-3 py-2">{c.department ?? "—"}</td>
-              <td className="px-3 py-2">
-                <span className={c.status === "available" ? "text-emerald-600" : "text-slate-500"}>
-                  {c.status.replace("_", " ")}
-                </span>
-              </td>
-              <td className="px-3 py-2 text-right">
-                {user?.role === "member" && c.status === "available" && (
-                  <button
-                    onClick={() => handleBorrow(c.id)}
-                    disabled={borrowing === c.id}
-                    className="rounded-md bg-slate-900 text-white px-3 py-1 text-xs hover:bg-slate-700 disabled:opacity-50"
-                  >
-                    {borrowing === c.id ? "Borrowing…" : "Borrow"}
-                  </button>
-                )}
-              </td>
+      <div className="overflow-x-auto rounded-xl border border-border">
+        <table className="w-full text-sm">
+          <thead className="bg-surface-muted/60 text-muted">
+            <tr>
+              <th className="text-left px-3 py-2.5 text-xs font-semibold">Copy</th>
+              <th className="text-left px-3 py-2.5 text-xs font-semibold">Shelf</th>
+              <th className="text-left px-3 py-2.5 text-xs font-semibold">Department</th>
+              <th className="text-left px-3 py-2.5 text-xs font-semibold">Status</th>
+              <th className="px-3 py-2"></th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {book.copies.map((c) => (
+              <tr key={c.id} className="border-t border-border">
+                <td className="px-3 py-2.5 font-mono text-xs">{c.copyCode}</td>
+                <td className="px-3 py-2.5">{c.shelfLocation ?? "—"}</td>
+                <td className="px-3 py-2.5">{c.department ?? "—"}</td>
+                <td className="px-3 py-2.5">
+                  <StatusPill tone={c.status === "available" ? "success" : "neutral"}>{c.status.replace("_", " ")}</StatusPill>
+                </td>
+                <td className="px-3 py-2.5 text-right">
+                  {user?.role === "member" && c.status === "available" && (
+                    <Button onClick={() => handleBorrow(c.id)} disabled={borrowing === c.id} className="text-xs py-1.5">
+                      {borrowing === c.id ? "Borrowing…" : "Borrow"}
+                    </Button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

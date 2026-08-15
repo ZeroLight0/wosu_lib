@@ -3,6 +3,7 @@ import { prisma } from "../src/lib/prisma.js";
 import * as loanService from "../src/services/loanService.js";
 import { createTestBookWithCopy, createTestUser, resetDb } from "./testUtils.js";
 import { HttpError } from "../src/lib/errors.js";
+import { config } from "../src/config.js";
 
 beforeEach(async () => {
   await resetDb();
@@ -92,8 +93,8 @@ describe("confirmReturn", () => {
 
     // Any part of a day overdue counts as a full day (daysOverdue rounds up),
     // so the instant `confirmReturn` runs is always just past the 16-day
-    // mark: 17 days * default FINE_PER_DAY (0.5 from .env) = 8.5.
-    expect(returned.fineAmount).toBeCloseTo(8.5, 2);
+    // mark: 17 days * config.finePerDay.
+    expect(returned.fineAmount).toBeCloseTo(17 * config.finePerDay, 2);
   });
 });
 

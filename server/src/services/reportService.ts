@@ -1,5 +1,19 @@
 import { prisma } from "../lib/prisma.js";
 
+/**
+ * Aggregate counts only (no PII) for the public homepage stat strip.
+ * Safe to expose without authentication — matches FR1's "no login required" catalogue.
+ */
+export async function publicStats() {
+  const [totalBooks, activeMembers, booksBorrowed, overdueBooks] = await Promise.all([
+    prisma.book.count(),
+    prisma.user.count({ where: { role: "member", isActive: true } }),
+    prisma.loan.count({ where: { status: { in: ["active", "overdue"] } } }),
+    prisma.loan.count({ where: { status: "overdue" } }),
+  ]);
+  return { totalBooks, activeMembers, booksBorrowed, overdueBooks };
+}
+
 export async function overdueReport() {
   const now = new Date();
   return prisma.loan.findMany({

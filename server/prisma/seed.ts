@@ -19,6 +19,7 @@ const BOOK_TITLES: Array<{ title: string; author: string; category: string; year
   { title: "Linear Algebra and Its Applications", author: "Gilbert Strang", category: "Mathematics", year: 2016, publisher: "Cengage" },
   { title: "Discrete Mathematics and Its Applications", author: "Kenneth H. Rosen", category: "Mathematics", year: 2011, publisher: "McGraw-Hill" },
   { title: "Probability and Statistics", author: "Morris H. DeGroot", category: "Mathematics", year: 2012, publisher: "Pearson" },
+  { title: "Engineering Mathematics", author: "K.A. Stroud", category: "Mathematics", year: 2013, publisher: "Palgrave Macmillan" },
   { title: "Things Fall Apart", author: "Chinua Achebe", category: "Literature", year: 1958, publisher: "Heinemann" },
   { title: "Half of a Yellow Sun", author: "Chimamanda Ngozi Adichie", category: "Literature", year: 2006, publisher: "Knopf" },
   { title: "No Longer at Ease", author: "Chinua Achebe", category: "Literature", year: 1960, publisher: "Heinemann" },
@@ -35,6 +36,7 @@ const BOOK_TITLES: Array<{ title: string; author: string; category: string; year
   { title: "The Lean Startup", author: "Eric Ries", category: "Business", year: 2011, publisher: "Crown Business" },
   { title: "Principles of Economics", author: "N. Gregory Mankiw", category: "Business", year: 2017, publisher: "Cengage" },
   { title: "Good to Great", author: "Jim Collins", category: "Business", year: 2001, publisher: "HarperBusiness" },
+  { title: "Gray's Anatomy", author: "Henry Gray", category: "Biology", year: 2020, publisher: "Elsevier" },
   { title: "Campbell Biology", author: "Lisa A. Urry", category: "Biology", year: 2016, publisher: "Pearson" },
   { title: "Molecular Biology of the Cell", author: "Bruce Alberts", category: "Biology", year: 2014, publisher: "Garland Science" },
   { title: "The Selfish Gene", author: "Richard Dawkins", category: "Biology", year: 1976, publisher: "Oxford University Press" },
@@ -92,7 +94,7 @@ async function main() {
         yearPublished: b.year,
         isbn: `978-${randomInt(1000000000, 1999999999)}`,
         description: `${b.title} by ${b.author}, a core text in ${b.category}.`,
-        price: randomInt(15, 60) + 0.99,
+        price: randomInt(15, 60) * 100 + 50, // Naira-scale store price (e.g. ₦1,550–₦6,050)
       },
     });
     books.push(book);

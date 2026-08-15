@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, ApiError } from "../api/client";
 import { ErrorText } from "../components/ErrorText";
+import { Button, Card, Label, TextInput } from "../components/ui";
 
 export function ResetPasswordPage() {
   const navigate = useNavigate();
@@ -24,37 +25,35 @@ export function ResetPasswordPage() {
 
   return (
     <div className="mx-auto max-w-sm px-4 py-16">
-      <h1 className="text-2xl font-semibold text-slate-900 mb-6">Set a new password</h1>
-      {done ? (
-        <p className="text-sm text-emerald-700">Password updated. Redirecting to login…</p>
-      ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <ErrorText message={error} />
-          <div>
-            <label className="block text-sm text-slate-600 mb-1">Reset token</label>
-            <input
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
-              required
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-sm text-slate-600 mb-1">New password</label>
-            <input
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              required
-              minLength={6}
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-          <button type="submit" className="w-full rounded-md bg-slate-900 text-white py-2 text-sm hover:bg-slate-700">
-            Update password
-          </button>
-        </form>
-      )}
+      <p className="text-xs font-semibold text-primary mb-2 text-center">Account recovery</p>
+      <h1 className="text-3xl font-extrabold tracking-tight text-ink mb-6 text-center">Set a new password</h1>
+      <Card className="p-6">
+        {done ? (
+          <p className="text-sm text-emerald-600 dark:text-emerald-400">Password updated. Redirecting to login…</p>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <ErrorText message={error} />
+            <div>
+              <Label htmlFor="token">Reset token</Label>
+              <TextInput id="token" value={token} onChange={(e) => setToken(e.target.value)} required />
+            </div>
+            <div>
+              <Label htmlFor="newPassword">New password</Label>
+              <TextInput
+                id="newPassword"
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                required
+                minLength={6}
+              />
+            </div>
+            <Button type="submit" className="w-full">
+              Update password
+            </Button>
+          </form>
+        )}
+      </Card>
     </div>
   );
 }

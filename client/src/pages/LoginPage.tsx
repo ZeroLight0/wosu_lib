@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { ApiError } from "../api/client";
 import { ErrorText } from "../components/ErrorText";
+import { Button, Card, Label, TextInput } from "../components/ui";
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -28,50 +29,38 @@ export function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-sm px-4 py-16">
-      <h1 className="text-2xl font-semibold text-slate-900 mb-6">Log in</h1>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <ErrorText message={error} />
-        <div>
-          <label className="block text-sm text-slate-600 mb-1">Username</label>
-          <input
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            required
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-          />
-        </div>
-        <div>
-          <label className="block text-sm text-slate-600 mb-1">Password</label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded-md bg-slate-900 text-white py-2 text-sm hover:bg-slate-700 disabled:opacity-50"
-        >
-          {submitting ? "Logging in…" : "Log in"}
-        </button>
-      </form>
-      <p className="text-sm text-slate-500 mt-4">
-        <Link to="/forgot-password" className="underline">
+    <div className="mx-auto max-w-sm px-4 py-20">
+      <p className="text-xs font-semibold text-primary mb-2 text-center">Member access</p>
+      <h1 className="text-3xl font-extrabold tracking-tight text-ink mb-6 text-center">Log in</h1>
+      <Card className="p-6">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <ErrorText message={error} />
+          <div>
+            <Label htmlFor="username">Username</Label>
+            <TextInput id="username" value={username} onChange={(e) => setUsername(e.target.value)} required autoFocus />
+          </div>
+          <div>
+            <Label htmlFor="password">Password</Label>
+            <TextInput id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          </div>
+          <Button type="submit" disabled={submitting} className="w-full">
+            {submitting ? "Logging in…" : "Log in"}
+          </Button>
+        </form>
+      </Card>
+      <p className="text-sm text-muted mt-4 text-center">
+        <Link to="/forgot-password" className="text-primary hover:underline">
           Forgot password?
         </Link>
       </p>
-      <p className="text-sm text-slate-500 mt-2">
+      <p className="text-sm text-muted mt-2 text-center">
         No account?{" "}
-        <Link to="/register" className="underline">
+        <Link to="/register" className="text-primary hover:underline">
           Register
         </Link>
       </p>
-      <p className="text-xs text-slate-400 mt-8">
-        Demo accounts: admin1 / Admin@123 (admin), member1 / Member@123 (member)
+      <p className="text-xs text-muted/70 mt-8 text-center font-mono">
+        demo: admin1 / Admin@123 · member1 / Member@123
       </p>
     </div>
   );

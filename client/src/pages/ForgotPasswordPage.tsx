@@ -2,6 +2,8 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import { ErrorText } from "../components/ErrorText";
+import { SuccessText } from "../components/SuccessText";
+import { Button, Card, Label, TextInput } from "../components/ui";
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -23,36 +25,31 @@ export function ForgotPasswordPage() {
 
   return (
     <div className="mx-auto max-w-sm px-4 py-16">
-      <h1 className="text-2xl font-semibold text-slate-900 mb-2">Reset your password</h1>
-      <p className="text-sm text-slate-500 mb-6">
-        Enter your email and we'll send you a reset link (no real email provider is configured for this demo — see
-        below).
+      <p className="text-xs font-semibold text-primary mb-2 text-center">Account recovery</p>
+      <h1 className="text-3xl font-extrabold tracking-tight text-ink mb-2 text-center">Reset your password</h1>
+      <p className="text-sm text-muted mb-6 text-center">
+        No email provider is configured for this demo — see the note below instead.
       </p>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <ErrorText message={error} />
-        {message && <p className="text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md px-3 py-2">{message}</p>}
-        <div>
-          <label className="block text-sm text-slate-600 mb-1">Email</label>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-          />
-        </div>
-        <button type="submit" className="w-full rounded-md bg-slate-900 text-white py-2 text-sm hover:bg-slate-700">
-          Send reset link
-        </button>
-      </form>
+      <Card className="p-6">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <ErrorText message={error} />
+          <SuccessText message={message} />
+          <div>
+            <Label htmlFor="email">Email</Label>
+            <TextInput id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
+          </div>
+          <Button type="submit" className="w-full">
+            Send reset link
+          </Button>
+        </form>
+      </Card>
       {devToken && (
-        <div className="mt-6 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-          <p className="font-medium mb-1">Dev mode: no email provider is wired up.</p>
-          <p className="break-all">
-            Reset token: <code>{devToken}</code>
-          </p>
-          <Link to="/reset-password" className="underline">
-            Go to reset password page
+        <div className="mt-6 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-xs text-ink">
+          <p className="font-semibold mb-1 text-primary">Dev mode</p>
+          <p className="mb-2 text-muted">No email provider is wired up — here's the token directly:</p>
+          <p className="break-all font-mono bg-surface rounded-lg px-2 py-1.5 border border-border">{devToken}</p>
+          <Link to="/reset-password" className="inline-block mt-2 text-primary hover:underline">
+            Go to reset password page →
           </Link>
         </div>
       )}

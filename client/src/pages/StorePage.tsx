@@ -4,6 +4,9 @@ import { api } from "../api/client";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 import { Link } from "react-router-dom";
+import { BookCover } from "../components/BookCover";
+import { Button, PageHeader } from "../components/ui";
+import { formatNaira } from "../lib/currency";
 
 export function StorePage() {
   const [books, setBooks] = useState<Book[]>([]);
@@ -22,40 +25,39 @@ export function StorePage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="text-2xl font-semibold text-slate-900 mb-1">Book Store</h1>
-      <p className="text-slate-500 mb-6">
-        Buy your own copy to keep. {!user && (
+    <div className="mx-auto max-w-6xl px-4 py-10">
+      <PageHeader
+        eyebrow="Own a copy"
+        title="Book Store"
+        subtitle={
           <>
-            <Link to="/login" className="underline">
-              Log in
-            </Link>{" "}
-            to check out.
+            Buy your own copy to keep — a mock checkout, no payment required.{" "}
+            {!user && (
+              <>
+                <Link to="/login" className="text-primary hover:underline">
+                  Log in
+                </Link>{" "}
+                to check out.
+              </>
+            )}
           </>
-        )}
-      </p>
+        }
+      />
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-5 gap-y-8">
         {books.map((b) => (
-          <div key={b.id} className="rounded-lg border border-slate-200 bg-white p-4">
-            <div className="aspect-[3/4] w-full rounded bg-slate-100 mb-3 flex items-center justify-center text-slate-400 text-xs overflow-hidden">
-              {b.coverImageUrl ? (
-                <img src={b.coverImageUrl} alt={b.title} className="h-full w-full object-cover" />
-              ) : (
-                "No cover"
-              )}
+          <div key={b.id}>
+            <div className="aspect-[5/7] w-full overflow-hidden rounded-xl shadow-sm ring-1 ring-black/5">
+              <BookCover title={b.title} author={b.author} category={b.category} id={b.id} coverImageUrl={b.coverImageUrl} className="h-full w-full" />
             </div>
-            <h3 className="font-medium text-slate-900 leading-snug line-clamp-2">{b.title}</h3>
-            <p className="text-sm text-slate-500">{b.author}</p>
+            <h3 className="font-semibold text-ink leading-snug mt-2.5 line-clamp-2">{b.title}</h3>
+            <p className="text-sm text-muted">{b.author}</p>
             <div className="mt-2 flex items-center justify-between">
-              <span className="font-medium text-slate-900">${b.price.toFixed(2)}</span>
+              <span className="font-mono text-sm text-ink">{formatNaira(b.price)}</span>
               {user?.role !== "admin" && (
-                <button
-                  onClick={() => handleAdd(b)}
-                  className="rounded-md bg-slate-900 text-white text-xs px-3 py-1.5 hover:bg-slate-700"
-                >
-                  {added === b.id ? "Added" : "Add to cart"}
-                </button>
+                <Button onClick={() => handleAdd(b)} variant={added === b.id ? "secondary" : "primary"} className="text-xs py-1">
+                  {added === b.id ? "Added ✓" : "Add to cart"}
+                </Button>
               )}
             </div>
           </div>

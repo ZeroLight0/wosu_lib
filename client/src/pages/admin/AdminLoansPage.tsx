@@ -2,6 +2,14 @@ import { useEffect, useState } from "react";
 import type { Loan, LoanStatus } from "../../api/types";
 import { api, ApiError } from "../../api/client";
 import { ErrorText } from "../../components/ErrorText";
+import { Button, Select, StatusPill } from "../../components/ui";
+import { formatNaira } from "../../lib/currency";
+
+function statusTone(status: LoanStatus): "success" | "danger" | "neutral" {
+  if (status === "returned") return "neutral";
+  if (status === "overdue") return "danger";
+  return "success";
+}
 
 export function AdminLoansPage() {
   const [loans, setLoans] = useState<Loan[]>([]);
@@ -38,49 +46,57 @@ export function AdminLoansPage() {
   return (
     <div>
       <div className="flex items-center gap-3 mb-4">
-        <select value={status} onChange={(e) => setStatus(e.target.value as LoanStatus | "")} className="rounded-md border border-slate-300 px-3 py-2 text-sm">
+        <Select value={status} onChange={(e) => setStatus(e.target.value as LoanStatus | "")} className="w-auto">
           <option value="">All statuses</option>
           <option value="active">Active</option>
           <option value="overdue">Overdue</option>
           <option value="returned">Returned</option>
-        </select>
+        </Select>
       </div>
-      <ErrorText message={error} />
-      <table className="w-full text-sm border border-slate-200 rounded-md overflow-hidden mt-3">
-        <thead className="bg-slate-50 text-slate-500">
-          <tr>
-            <th className="text-left px-3 py-2">Book</th>
-            <th className="text-left px-3 py-2">Member</th>
-            <th className="text-left px-3 py-2">Due</th>
-            <th className="text-left px-3 py-2">Status</th>
-            <th className="text-left px-3 py-2">Fine</th>
-            <th className="px-3 py-2"></th>
-          </tr>
-        </thead>
-        <tbody>
-          {loans.map((loan) => (
-            <tr key={loan.id} className="border-t border-slate-100">
-              <td className="px-3 py-2">{loan.copy.book.title}</td>
-              <td className="px-3 py-2">{loan.user?.fullName}</td>
-              <td className="px-3 py-2">{new Date(loan.dueAt).toLocaleDateString()}</td>
-              <td className="px-3 py-2">{loan.status}</td>
-              <td className="px-3 py-2">{loan.fineAmount > 0 ? `$${loan.fineAmount.toFixed(2)}${loan.finePaid ? " (paid)" : ""}` : "—"}</td>
-              <td className="px-3 py-2 text-right space-x-2">
-                {!loan.returnedAt && (
-                  <button onClick={() => confirmReturn(loan.id)} className="text-xs rounded-md border border-slate-300 px-2 py-1 hover:bg-slate-50">
-                    Confirm return
-                  </button>
-                )}
-                {loan.fineAmount > 0 && !loan.finePaid && (
-                  <button onClick={() => waiveFine(loan.id)} className="text-xs rounded-md border border-slate-300 px-2 py-1 hover:bg-slate-50">
-                    Waive fine
-                  </button>
-                )}
-              </td>
+      <div className="mb-3">
+        <ErrorText message={error} />
+      </div>
+      <div className="overflow-x-auto rounded-xl border border-border">
+        <table className="w-full text-sm">
+          <thead className="bg-surface-muted/60 text-muted">
+            <tr>
+              <th className="text-left px-3 py-2.5 text-xs font-semibold">Book</th>
+              <th className="text-left px-3 py-2.5 text-xs font-semibold">Member</th>
+              <th className="text-left px-3 py-2.5 text-xs font-semibold">Due</th>
+              <th className="text-left px-3 py-2.5 text-xs font-semibold">Status</th>
+              <th className="text-left px-3 py-2.5 text-xs font-semibold">Fine</th>
+              <th className="px-3 py-2"></th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {loans.map((loan) => (
+              <tr key={loan.id} className="border-t border-border">
+                <td className="px-3 py-2.5">{loan.copy.book.title}</td>
+                <td className="px-3 py-2.5">{loan.user?.fullName}</td>
+                <td className="px-3 py-2.5">{new Date(loan.dueAt).toLocaleDateString()}</td>
+                <td className="px-3 py-2.5">
+                  <StatusPill tone={statusTone(loan.status)}>{loan.status}</StatusPill>
+                </td>
+                <td className="px-3 py-2.5 font-mono text-xs">
+                  {loan.fineAmount > 0 ? `${formatNaira(loan.fineAmount)}${loan.finePaid ? " (paid)" : ""}` : "—"}
+                </td>
+                <td className="px-3 py-2.5 text-right space-x-2 whitespace-nowrap">
+                  {!loan.returnedAt && (
+                    <Button variant="secondary" onClick={() => confirmReturn(loan.id)} className="text-xs py-1">
+                      Confirm return
+                    </Button>
+                  )}
+                  {loan.fineAmount > 0 && !loan.finePaid && (
+                    <Button variant="secondary" onClick={() => waiveFine(loan.id)} className="text-xs py-1">
+                      Waive fine
+                    </Button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

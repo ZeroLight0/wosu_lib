@@ -7,6 +7,7 @@ import { loansRouter } from "./routes/loans.routes.js";
 import { usersRouter } from "./routes/users.routes.js";
 import { reportsRouter } from "./routes/reports.routes.js";
 import { storeRouter } from "./routes/store.routes.js";
+import { statsRouter } from "./routes/stats.routes.js";
 import { HttpError } from "./lib/errors.js";
 
 export const app = express();
@@ -23,6 +24,7 @@ app.use("/api/loans", loansRouter);
 app.use("/api/users", usersRouter);
 app.use("/api/reports", reportsRouter);
 app.use("/api/store", storeRouter);
+app.use("/api/stats", statsRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: "Not found" });

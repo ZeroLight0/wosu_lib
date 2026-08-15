@@ -2,6 +2,7 @@ import { Route, Routes } from "react-router-dom";
 import { Navbar } from "./components/Navbar";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { HomePage } from "./pages/HomePage";
+import { CataloguePage } from "./pages/CataloguePage";
 import { BookDetailPage } from "./pages/BookDetailPage";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
@@ -20,10 +21,11 @@ import { AdminOrdersPage } from "./pages/admin/AdminOrdersPage";
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-canvas">
       <Navbar />
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/catalogue" element={<CataloguePage />} />
         <Route path="/books/:id" element={<BookDetailPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
