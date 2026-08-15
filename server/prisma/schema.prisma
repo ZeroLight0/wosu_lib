@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// SQLite has no native enum type in Prisma, so role/status fields are plain
+// strings constrained at the application layer (see src/validation/schemas.ts).
+// Valid values: Role = member | admin
+
+model User {
+  id           Int      @id @default(autoincrement())
+  fullName     String
+  email        String   @unique
+  username     String   @unique
+  passwordHash String
+  role         String   @default("member")
+  phone        String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  loans             Loan[]
+  orders            Order[]
+  resetTokens       PasswordResetToken[]
+
+  @@map("users")
+}
+
+model PasswordResetToken {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@map("password_reset_tokens")
+}
+
+model Book {
+  id             Int      @id @default(autoincrement())
+  title          String
+  author         String
+  isbn           String?  @unique
+  publisher      String?
+  yearPublished  Int?
+  category       String
+  description    String?
+  coverImageUrl  String?
+  price          Float    @default(0)
+  createdAt      DateTime @default(now())
+
+  copies     BookCopy[]
+  orderItems OrderItem[]
+
+  @@map("books")
+}
+
+model BookCopy {
+  id            Int        @id @default(autoincrement())
+  bookId        Int
+  book          Book       @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  copyCode      String     @unique
+  shelfLocation String?
+  department    String?
+  status        String     @default("available") // available | on_loan | lost | withdrawn
+
+  loans Loan[]
+
+  @@map("book_copies")
+}
+
+model Loan {
+  id          Int        @id @default(autoincrement())
+  copyId      Int
+  copy        BookCopy   @relation(fields: [copyId], references: [id])
+  userId      Int
+  user        User       @relation(fields: [userId], references: [id])
+  borrowedAt  DateTime   @default(now())
+  dueAt       DateTime
+  returnedAt  DateTime?
+  returnRequestedAt DateTime?
+  fineAmount  Float      @default(0)
+  finePaid    Boolean    @default(false)
+  status      String     @default("active") // active | returned | overdue
+
+  @@map("loans")
+}
+
+model Order {
+  id          Int         @id @default(autoincrement())
+  userId      Int
+  user        User        @relation(fields: [userId], references: [id])
+  orderedAt   DateTime    @default(now())
+  status      String      @default("pending") // pending | completed | cancelled
+  totalAmount Float
+
+  items OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id        Int    @id @default(autoincrement())
+  orderId   Int
+  order     Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  bookId    Int
+  book      Book   @relation(fields: [bookId], references: [id])
+  quantity  Int
+  unitPrice Float
+
+  @@map("order_items")
+}
