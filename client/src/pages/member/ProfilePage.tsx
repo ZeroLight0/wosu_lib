@@ -4,7 +4,7 @@ import { api, ApiError } from "../../api/client";
 import type { PublicUser } from "../../api/types";
 import { ErrorText } from "../../components/ErrorText";
 import { SuccessText } from "../../components/SuccessText";
-import { Button, Card, Label, PageHeader, TextInput } from "../../components/ui";
+import { Button, Card, Label, TextInput } from "../../components/ui";
 
 export function ProfilePage() {
   const { user, refreshUser } = useAuth();
@@ -32,8 +32,7 @@ export function ProfilePage() {
   }
 
   return (
-    <div className="mx-auto max-w-sm px-4 py-10">
-      <PageHeader eyebrow="Account" title="My Profile" />
+    <div className="max-w-sm">
       <Card className="p-6">
         <form onSubmit={handleSubmit} className="space-y-4">
           <ErrorText message={error} />

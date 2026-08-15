@@ -19,7 +19,7 @@ export function LoginPage() {
     setSubmitting(true);
     try {
       const user = await login(username, password);
-      navigate(user.role === "admin" ? "/admin" : "/", { replace: true });
+      navigate(user.role === "admin" ? "/admin" : "/dashboard", { replace: true });
     } catch (err) {
       // Invalid credentials send the user back with an error, matching the thesis flow.
       setError(err instanceof ApiError ? err.message : "Login failed");

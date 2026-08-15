@@ -207,7 +207,7 @@ export function HomePage() {
               <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
               <span className="ml-3 rounded-full bg-surface-muted px-3 py-1 text-xs text-muted font-mono">
-                library.rsu.edu.ng/me/loans
+                library.rsu.edu.ng/dashboard
               </span>
             </div>
             <div className="p-5 sm:p-6">

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { Loan } from "../../api/types";
 import { api, ApiError } from "../../api/client";
 import { ErrorText } from "../../components/ErrorText";
-import { Button, Card, EmptyState, PageHeader, StatusPill } from "../../components/ui";
+import { Button, Card, EmptyState, StatusPill } from "../../components/ui";
 import { BookCover } from "../../components/BookCover";
 import { formatNaira } from "../../lib/currency";
 
@@ -39,12 +39,8 @@ export function MyLoansPage() {
   const activeCount = loans.filter((l) => l.status === "active" || l.status === "overdue").length;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <PageHeader
-        eyebrow="Your borrowing record"
-        title="My Loans"
-        subtitle={`${activeCount} of 3 active loans`}
-      />
+    <div className="max-w-3xl">
+      <p className="text-sm text-muted mb-4">{activeCount} of 3 active loans</p>
       <div className="mb-4">
         <ErrorText message={error} />
       </div>

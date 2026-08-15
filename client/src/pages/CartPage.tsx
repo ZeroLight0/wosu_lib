@@ -4,7 +4,7 @@ import { useCart } from "../context/CartContext";
 import { api, ApiError } from "../api/client";
 import type { Order } from "../api/types";
 import { ErrorText } from "../components/ErrorText";
-import { Button, Card, EmptyState, PageHeader, TextInput } from "../components/ui";
+import { Button, Card, EmptyState, TextInput } from "../components/ui";
 import { BookCover } from "../components/BookCover";
 import { formatNaira } from "../lib/currency";
 
@@ -45,8 +45,7 @@ export function CartPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
-      <PageHeader eyebrow="Checkout" title="Your Cart" />
+    <div className="max-w-2xl">
       <div className="mb-4">
         <ErrorText message={error} />
       </div>
